@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CG Virtual Space Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0b0c0e;
+  --bg2:     #131416;
+  --bg3:     #1a1b1e;
+  --bg4:     #222428;
+  --bg5:     #2a2c31;
+  --border:  rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.11);
+  --text:    #ececec;
+  --text2:   #9496a1;
+  --text3:   #555760;
+  --green:   #22c55e;
+  --red:     #ef4444;
+  --amber:   #f59e0b;
+  --blue:    #60a5fa;
+  --purple:  #a78bfa;
+  --teal:    #2dd4bf;
+  --pink:    #f472b6;
+  --orange:  #fb923c;
+  --accent:  #00e5a0;
+  --accent2: #00b87d;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;min-height:100vh;}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;background:var(--bg2);border-bottom:1px solid var(--border2);padding:0 22px;height:48px;position:sticky;top:0;z-index:100;}
+.topbar-l{display:flex;align-items:center;gap:10px;}
+.topbar-title{font-weight:600;font-size:14px;letter-spacing:-.01em;}
+.date-pill{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:3px 10px;font-size:11px;font-family:var(--mono);color:var(--text2);}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px var(--accent);}
+.topbar-r{display:flex;gap:8px;}
+.btn-ghost{background:transparent;border:1px solid var(--border2);border-radius:6px;padding:5px 12px;color:var(--text2);font-size:12px;cursor:pointer;font-family:var(--sans);transition:all .15s;}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-cta{background:var(--accent);border:none;border-radius:6px;padding:5px 14px;color:#000;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);}
+.btn-cta:hover{background:var(--accent2);}
+
+/* ── DATE BAR ── */
+.datebar{display:flex;align-items:center;gap:10px;padding:8px 22px;background:var(--bg);border-bottom:1px solid var(--border);}
+.datebar input[type=date]{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:4px 9px;font-size:11px;font-family:var(--mono);color:var(--text);outline:none;cursor:pointer;}
+.datebar-hint{font-size:11px;color:var(--text3);}
+
+/* ── MAIN ── */
+.main{padding:20px 22px;display:flex;flex-direction:column;gap:22px;}
+.section-lbl{font-size:9px;font-weight:600;letter-spacing:.12em;color:var(--text3);text-transform:uppercase;margin-bottom:12px;}
+
+/* ── BUCKET ── */
+.bucket{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.bucket-header{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 20px;border-bottom:1px solid var(--border2);
+  background:var(--bg3);
+}
+.bucket-icon{font-size:18px;flex-shrink:0;}
+.bucket-name{font-size:14px;font-weight:600;letter-spacing:-.01em;}
+.bucket-desc{font-size:11px;color:var(--text3);margin-top:1px;}
+.bucket-body{padding:16px 20px;display:flex;flex-direction:column;gap:16px;}
+
+/* ── METRIC GROUP ── */
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;}
+.mg-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden;}
+.mg-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--cc,var(--border));}
+.mg-type{font-size:8px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:3px;}
+.mg-name{font-size:11px;color:var(--text2);margin-bottom:10px;line-height:1.35;}
+.mg-main{display:flex;align-items:baseline;gap:5px;margin-bottom:6px;}
+.mg-actual{font-family:var(--mono);font-size:24px;font-weight:600;line-height:1;}
+.mg-slash{font-size:14px;color:var(--text3);}
+.mg-target{font-family:var(--mono);font-size:14px;color:var(--text3);}
+.mg-bar-wrap{width:100%;height:4px;background:var(--bg4);border-radius:99px;overflow:hidden;margin-bottom:5px;}
+.mg-bar{height:100%;border-radius:99px;transition:width .4s;}
+.mg-pct{font-family:var(--mono);font-size:10px;color:var(--text3);}
+/* multi-row variant */
+.mg-rows{display:flex;flex-direction:column;gap:7px;}
+.mg-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.mg-row-label{font-size:11px;color:var(--text2);flex:1;white-space:nowrap;}
+.mg-row-vals{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.rv-actual{font-family:var(--mono);font-size:13px;font-weight:600;}
+.rv-sep{font-size:11px;color:var(--text3);}
+.rv-target{font-family:var(--mono);font-size:11px;color:var(--text3);}
+.mini-wrap{width:60px;height:3px;background:var(--bg5);border-radius:99px;overflow:hidden;flex-shrink:0;}
+.mini-bar{height:100%;border-radius:99px;}
+.rv-pct{font-family:var(--mono);font-size:9px;color:var(--text3);min-width:26px;text-align:right;}
+
+/* phase */
+.phase-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
+.phase-row:last-child{margin-bottom:0;}
+.phase-lbl{font-size:11px;color:var(--text2);}
+.phase-tag{display:inline-flex;padding:2px 9px;border-radius:5px;font-size:11px;font-weight:500;font-family:var(--mono);}
+.ph-gray{background:var(--bg5);color:var(--text3);}
+.ph-blue{background:rgba(96,165,250,.15);color:var(--blue);}
+.ph-purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.ph-amber{background:rgba(245,158,11,.15);color:var(--amber);}
+.ph-teal{background:rgba(45,212,191,.15);color:var(--teal);}
+.ph-green{background:rgba(34,197,94,.15);color:var(--green);}
+.phase-select{background:var(--bg4);border:1px solid var(--border2);border-radius:5px;padding:3px 7px;color:var(--text);font-size:11px;font-family:var(--mono);cursor:pointer;border-right:6px solid transparent;}
+
+/* efficiency */
+.eff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;}
+.eff-cell{background:var(--bg4);border-radius:8px;padding:10px 12px;}
+.eff-label{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:4px;}
+.eff-val{font-family:var(--mono);font-size:18px;font-weight:600;}
+.eff-target{font-size:10px;color:var(--text3);margin-top:2px;font-family:var(--mono);}
+
+/* ── AREA SECTION ── */
+.area-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;}
+.area-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.area-header{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border);background:var(--bg3);}
+.area-hl{display:flex;align-items:center;gap:9px;}
+.area-avatar{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+.area-name{font-size:13px;font-weight:600;}
+.area-badge{font-family:var(--mono);font-size:10px;font-weight:600;padding:2px 8px;border-radius:5px;}
+.area-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px;}
+.ab-block{border-bottom:1px solid var(--border);padding-bottom:12px;}
+.ab-block:last-child{border-bottom:none;padding-bottom:0;}
+.ab-title{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+.ab-rows{display:flex;flex-direction:column;gap:5px;}
+.ab-row{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.ab-label{font-size:11px;color:var(--text2);flex:1;}
+.ab-vals{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.abv-a{font-family:var(--mono);font-size:13px;font-weight:600;}
+.abv-s{font-size:10px;color:var(--text3);}
+.abv-t{font-family:var(--mono);font-size:11px;color:var(--text3);}
+.ab-mini-wrap{width:52px;height:3px;background:var(--bg5);border-radius:99px;overflow:hidden;flex-shrink:0;}
+.ab-mini{height:100%;border-radius:99px;}
+.abv-pct{font-family:var(--mono);font-size:9px;color:var(--text3);min-width:24px;text-align:right;}
+.ab-eff{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.ab-eff-cell{background:var(--bg4);border-radius:6px;padding:7px 9px;}
+.ab-eff-label{font-size:9px;color:var(--text3);margin-bottom:2px;}
+.ab-eff-val{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--text2);}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-l">
+    <span style="font-size:17px;">🏆</span>
+    <span class="topbar-title">CG Virtual Space</span>
+    <div class="date-pill" id="topDate">Fri, May 08, 2026</div>
+    <div class="live-dot"></div>
+  </div>
+  <div class="topbar-r">
+    <button class="btn-ghost">⊙ Data Sources</button>
+    <button class="btn-cta">+ Enter Data</button>
+  </div>
+</div>
+
+<!-- DATE BAR -->
+<div class="datebar">
+  <span style="font-size:11px;color:var(--text3);">View date</span>
+  <input type="date" id="viewDate" value="2026-05-08" onchange="updateDate(this.value)">
+  <span class="datebar-hint">FY26 Q4 · Use date picker to look back</span>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="mainContent"></div>
+
+<script>
+// ════════════════════════════
+//  DATA
+// ════════════════════════════
+const PHASES = ['Pre Launch','Launch','Deploy','Stabilize','Mature','Thrive'];
+
+const overall = {
+  lcpL1:     { actual:148, target:175 },
+  lcpL2ps:   { actual:0,   target:30  },
+  lcpL2pr:   { actual:0,   target:20  },
+  spsActive: { actual:0,   target:10  },
+  spsDone:   { actual:0,   target:8   },
+  kPipeline: { actual:0,   target:15  },
+  kActive:   { actual:0,   target:10  },
+  kDone:     { actual:0,   target:8   },
+  kClosed:   { actual:0,   target:6   },
+  effDollar: { actual:0,   target:50000 },
+  hardSav:   { actual:0,   target:20000 },
+  softSav:   { actual:0,   target:30000 },
+  gainHrs:   { actual:0,   target:500  },
+  lmaPhase:  { actual:'Stabilize', target:'Mature' },
+  hcActual:  { actual:0,   target:12  },
+  lmsCov:    { actual:0,   target:100 },
+  lmsCom:    { actual:0,   target:95  },
+};
+
+const AREAS = [
+  { id:'ttfs', name:'Turbo Tax Full Service',      color:'#22c55e', initials:'TF',
+    lcpL1:{actual:8,target:15}, lcpL2ps:{actual:0,target:5}, lcpL2pr:{actual:0,target:3},
+    spsActive:{actual:0,target:2}, spsDone:{actual:0,target:2},
+    kPipeline:{actual:0,target:3},kActive:{actual:0,target:2},kDone:{actual:0,target:2},kClosed:{actual:0,target:1},
+    effDollar:{actual:0,target:8000},hardSav:{actual:0,target:3000},softSav:{actual:0,target:5000},gainHrs:{actual:0,target:80},
+    lmaPhase:{actual:'Launch',target:'Stabilize'},
+    hcActual:{actual:0,target:2},lmsCov:{actual:0,target:100},lmsCom:{actual:0,target:95} },
+  { id:'opex', name:'Operational Excellence',      color:'#60a5fa', initials:'OE',
+    lcpL1:{actual:33,target:40}, lcpL2ps:{actual:0,target:8}, lcpL2pr:{actual:0,target:5},
+    spsActive:{actual:0,target:3}, spsDone:{actual:0,target:2},
+    kPipeline:{actual:0,target:4},kActive:{actual:0,target:3},kDone:{actual:0,target:2},kClosed:{actual:0,target:1},
+    effDollar:{actual:0,target:12000},hardSav:{actual:0,target:5000},softSav:{actual:0,target:7000},gainHrs:{actual:0,target:120},
+    lmaPhase:{actual:'Deploy',target:'Stabilize'},
+    hcActual:{actual:0,target:3},lmsCov:{actual:0,target:100},lmsCom:{actual:0,target:95} },
+  { id:'tta',  name:'Turbo Tax Assisted',           color:'#a78bfa', initials:'TA',
+    lcpL1:{actual:3,target:10},  lcpL2ps:{actual:0,target:3}, lcpL2pr:{actual:0,target:2},
+    spsActive:{actual:0,target:1}, spsDone:{actual:0,target:1},
+    kPipeline:{actual:0,target:2},kActive:{actual:0,target:1},kDone:{actual:0,target:1},kClosed:{actual:0,target:1},
+    effDollar:{actual:0,target:5000},hardSav:{actual:0,target:2000},softSav:{actual:0,target:3000},gainHrs:{actual:0,target:50},
+    lmaPhase:{actual:'Pre Launch',target:'Launch'},
+    hcActual:{actual:0,target:1},lmsCov:{actual:0,target:100},lmsCom:{actual:0,target:95} },
+  { id:'sqes', name:'SQ & Expert Support',          color:'#f59e0b', initials:'SQ',
+    lcpL1:{actual:20,target:25}, lcpL2ps:{actual:0,target:6}, lcpL2pr:{actual:0,target:4},
+    spsActive:{actual:0,target:2}, spsDone:{actual:0,target:2},
+    kPipeline:{actual:0,target:3},kActive:{actual:0,target:2},kDone:{actual:0,target:2},kClosed:{actual:0,target:1},
+    effDollar:{actual:0,target:9000},hardSav:{actual:0,target:4000},softSav:{actual:0,target:5000},gainHrs:{actual:0,target:90},
+    lmaPhase:{actual:'Stabilize',target:'Mature'},
+    hcActual:{actual:0,target:2},lmsCov:{actual:0,target:100},lmsCom:{actual:0,target:95} },
+  { id:'ps',   name:'Product Support',              color:'#f472b6', initials:'PS',
+    lcpL1:{actual:7,target:12},  lcpL2ps:{actual:0,target:3}, lcpL2pr:{actual:0,target:2},
+    spsActive:{actual:0,target:1}, spsDone:{actual:0,target:1},
+    kPipeline:{actual:0,target:2},kActive:{actual:0,target:1},kDone:{actual:0,target:1},kClosed:{actual:0,target:1},
+    effDollar:{actual:0,target:5000},hardSav:{actual:0,target:2000},softSav:{actual:0,target:3000},gainHrs:{actual:0,target:50},
+    lmaPhase:{actual:'Launch',target:'Deploy'},
+    hcActual:{actual:0,target:1},lmsCov:{actual:0,target:100},lmsCom:{actual:0,target:95} },
+  { id:'dp',   name:'Domain Partners',              color:'#2dd4bf', initials:'DP',
+    lcpL1:{actual:9,target:15},  lcpL2ps:{actual:0,target:3}, lcpL2pr:{actual:0,target:2},
+    spsActive:{actual:0,target:1}, spsDone:{actual:0,target:1},
+    kPipeline:{actual:0,target:2},kActive:{actual:0,target:1},kDone:{actual:0,target:1},kClosed:{actual:0,target:1},
+    effDollar:{actual:0,target:5000},hardSav:{actual:0,target:2000},softSav:{actual:0,target:3000},gainHrs:{actual:0,target:50},
+    lmaPhase:{actual:'Deploy',target:'Stabilize'},
+    hcActual:{actual:0,target:1},lmsCov:{actual:0,target:100},lmsCom:{actual:0,target:95} },
+  { id:'con',  name:'Concierge',                    color:'#34d399', initials:'CN',
+    lcpL1:{actual:1,target:8},   lcpL2ps:{actual:0,target:2}, lcpL2pr:{actual:0,target:1},
+    spsActive:{actual:0,target:1}, spsDone:{actual:0,target:1},
+    kPipeline:{actual:0,target:1},kActive:{actual:0,target:1},kDone:{actual:0,target:1},kClosed:{actual:0,target:0},
+    effDollar:{actual:0,target:3000},hardSav:{actual:0,target:1000},softSav:{actual:0,target:2000},gainHrs:{actual:0,target:30},
+    lmaPhase:{actual:'Pre Launch',target:'Launch'},
+    hcActual:{actual:0,target:1},lmsCov:{actual:0,target:100},lmsCom:{actual:0,target:95} },
+  { id:'bt',   name:'Business Tax',                 color:'#fb923c', initials:'BT',
+    lcpL1:{actual:12,target:18}, lcpL2ps:{actual:0,target:4}, lcpL2pr:{actual:0,target:2},
+    spsActive:{actual:0,target:1}, spsDone:{actual:0,target:1},
+    kPipeline:{actual:0,target:2},kActive:{actual:0,target:1},kDone:{actual:0,target:1},kClosed:{actual:0,target:1},
+    effDollar:{actual:0,target:6000},hardSav:{actual:0,target:3000},softSav:{actual:0,target:3000},gainHrs:{actual:0,target:60},
+    lmaPhase:{actual:'Deploy',target:'Stabilize'},
+    hcActual:{actual:0,target:2},lmsCov:{actual:0,target:100},lmsCom:{actual:0,target:95} },
+];
+
+// ════════════════════════════
+//  HELPERS
+// ════════════════════════════
+function pct(a,t){ return t===0?0:Math.min(100,Math.round(a/t*100)); }
+function bc(p){ return p>=80?'var(--green)':p>=50?'var(--amber)':'var(--red)'; }
+function fm(n){ if(n===0)return '—'; return n>=1000?'$'+Math.round(n/1000)+'k':'$'+n; }
+
+function phaseStyle(p){
+  const m={'Pre Launch':'ph-gray','Launch':'ph-blue','Deploy':'ph-purple',
+           'Stabilize':'ph-amber','Mature':'ph-teal','Thrive':'ph-green'};
+  return m[p]||'ph-gray';
+}
+
+// single metric card (big number + bar)
+function mgCard(type, name, a, t, color){
+  const p = pct(a,t);
+  const c = bc(p);
+  return `<div class="mg-card" style="--cc:${color}">
+    <div class="mg-type">${type}</div>
+    <div class="mg-name">${name}</div>
+    <div class="mg-main">
+      <span class="mg-actual" style="color:${c}">${a}</span>
+      <span class="mg-slash">/</span>
+      <span class="mg-target">${t}</span>
+    </div>
+    <div class="mg-bar-wrap"><div class="mg-bar" style="width:${p}%;background:${c}"></div></div>
+    <div class="mg-pct">${p}% of target</div>
+  </div>`;
+}
+
+// inline row with mini bar
+function mrow(label, a, t){
+  const p=pct(a,t); const c=bc(p);
+  return `<div class="mg-row">
+    <span class="mg-row-label">${label}</span>
+    <div class="mg-row-vals">
+      <span class="rv-actual" style="color:${c}">${a}</span>
+      <span class="rv-sep">/</span>
+      <span class="rv-target">${t}</span>
+      <div class="mini-wrap"><div class="mini-bar" style="width:${p}%;background:${c}"></div></div>
+      <span class="rv-pct">${p}%</span>
+    </div>
+  </div>`;
+}
+
+// inline row for area cards
+function abrow(label, a, t){
+  const p=pct(a,t); const c=bc(p);
+  return `<div class="ab-row">
+    <span class="ab-label">${label}</span>
+    <div class="ab-vals">
+      <span class="abv-a" style="color:${c}">${a}</span>
+      <span class="abv-s">/</span>
+      <span class="abv-t">${t}</span>
+      <div class="ab-mini-wrap"><div class="ab-mini" style="width:${p}%;background:${c}"></div></div>
+      <span class="abv-pct">${p}%</span>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════
+//  OVERALL BUCKETS
+// ════════════════════════════
+function buildOverall(o){
+  return `
+  <div>
+    <div class="section-lbl">Overall CG Virtual — Cumulative Actuals vs Targets</div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+
+      <!-- BUCKET 1: CERTIFICATION PATH -->
+      <div class="bucket">
+        <div class="bucket-header">
+          <span class="bucket-icon">🎓</span>
+          <div>
+            <div class="bucket-name">Certification Path</div>
+            <div class="bucket-desc">LCP L1 · LCP L2 Problem Solver · LCP L2 Practitioner</div>
+          </div>
+        </div>
+        <div class="bucket-body">
+          <div class="mg">${[
+            mgCard('LCP L1','Certified',o.lcpL1.actual,o.lcpL1.target,'var(--accent)'),
+            mgCard('LCP L2','Problem Solver',o.lcpL2ps.actual,o.lcpL2ps.target,'var(--blue)'),
+            mgCard('LCP L2','Practitioner',o.lcpL2pr.actual,o.lcpL2pr.target,'var(--purple)'),
+          ].join('')}</div>
+        </div>
+      </div>
+
+      <!-- BUCKET 2: PRODUCTIVITY -->
+      <div class="bucket">
+        <div class="bucket-header">
+          <span class="bucket-icon">⚡</span>
+          <div>
+            <div class="bucket-name">Productivity</div>
+            <div class="bucket-desc">SPS Projects · Kaizen Events</div>
+          </div>
+        </div>
+        <div class="bucket-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <!-- SPS -->
+            <div class="mg-card" style="--cc:var(--teal)">
+              <div class="mg-type">Productivity</div>
+              <div class="mg-name" style="margin-bottom:10px;">SPS Projects</div>
+              <div class="mg-rows">
+                ${mrow('In Progress', o.spsActive.actual, o.spsActive.target)}
+                ${mrow('Completed vs Target', o.spsDone.actual, o.spsDone.target)}
+              </div>
+            </div>
+            <!-- KAIZEN -->
+            <div class="mg-card" style="--cc:var(--pink)">
+              <div class="mg-type">Productivity</div>
+              <div class="mg-name" style="margin-bottom:10px;">Kaizen Events</div>
+              <div class="mg-rows">
+                ${mrow('Pipeline', o.kPipeline.actual, o.kPipeline.target)}
+                ${mrow('In Progress', o.kActive.actual, o.kActive.target)}
+                ${mrow('Completed', o.kDone.actual, o.kDone.target)}
+                ${mrow('Closed vs Target', o.kClosed.actual, o.kClosed.target)}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BUCKET 3: EFFICIENCY GAINED -->
+      <div class="bucket">
+        <div class="bucket-header">
+          <span class="bucket-icon">💰</span>
+          <div>
+            <div class="bucket-name">Efficiency Gained</div>
+            <div class="bucket-desc">Financial impact · Hard savings · Soft savings · Hours gained</div>
+          </div>
+        </div>
+        <div class="bucket-body">
+          <div class="eff-grid">
+            <div class="eff-cell">
+              <div class="eff-label">Efficiency ($)</div>
+              <div class="eff-val" style="color:var(--amber)">${fm(o.effDollar.actual)}</div>
+              <div class="eff-target">Target ${fm(o.effDollar.target)}</div>
+            </div>
+            <div class="eff-cell">
+              <div class="eff-label">Hard Savings</div>
+              <div class="eff-val" style="color:var(--green)">${fm(o.hardSav.actual)}</div>
+              <div class="eff-target">Target ${fm(o.hardSav.target)}</div>
+            </div>
+            <div class="eff-cell">
+              <div class="eff-label">Soft Savings</div>
+              <div class="eff-val" style="color:var(--blue)">${fm(o.softSav.actual)}</div>
+              <div class="eff-target">Target ${fm(o.softSav.target)}</div>
+            </div>
+            <div class="eff-cell">
+              <div class="eff-label">Hours Gained</div>
+              <div class="eff-val" style="color:var(--teal)">${o.gainHrs.actual||'—'}</div>
+              <div class="eff-target">Target ${o.gainHrs.target}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BUCKET 4: OPERATIONS -->
+      <div class="bucket">
+        <div class="bucket-header">
+          <span class="bucket-icon">🔬</span>
+          <div>
+            <div class="bucket-name">Operations</div>
+            <div class="bucket-desc">LMA Phase · Health Checks · LMS Coverage · LMS Compliance</div>
+          </div>
+        </div>
+        <div class="bucket-body">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+            <!-- LMA PHASE -->
+            <div class="mg-card" style="--cc:var(--purple)">
+              <div class="mg-type">Operations</div>
+              <div class="mg-name" style="margin-bottom:10px;">LMA Phase</div>
+              <div class="phase-row">
+                <span class="phase-lbl">Actual</span>
+                <select class="phase-select">
+                  ${PHASES.map(p=>`<option${p===o.lmaPhase.actual?' selected':''}>${p}</option>`).join('')}
+                </select>
+              </div>
+              <div class="phase-row">
+                <span class="phase-lbl">Target</span>
+                <span class="phase-tag ${phaseStyle(o.lmaPhase.target)}">${o.lmaPhase.target}</span>
+              </div>
+            </div>
+            <!-- HEALTH CHECKS -->
+            <div class="mg-card" style="--cc:var(--green)">
+              <div class="mg-type">Operations</div>
+              <div class="mg-name">Health Checks</div>
+              <div class="mg-main">
+                <span class="mg-actual" style="color:${bc(pct(o.hcActual.actual,o.hcActual.target))}">${o.hcActual.actual}</span>
+                <span class="mg-slash">/</span>
+                <span class="mg-target">${o.hcActual.target}</span>
+              </div>
+              <div class="mg-bar-wrap"><div class="mg-bar" style="width:${pct(o.hcActual.actual,o.hcActual.target)}%;background:${bc(pct(o.hcActual.actual,o.hcActual.target))}"></div></div>
+              <div class="mg-pct">${pct(o.hcActual.actual,o.hcActual.target)}% of target</div>
+            </div>
+            <!-- LMS -->
+            <div class="mg-card" style="--cc:var(--teal)">
+              <div class="mg-type">Operations</div>
+              <div class="mg-name" style="margin-bottom:10px;">LMS Coverage &amp; Compliance</div>
+              <div class="mg-rows">
+                ${mrow('Coverage', o.lmsCov.actual, o.lmsCov.target)}
+                ${mrow('Compliance', o.lmsCom.actual, o.lmsCom.target)}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════
+//  AREA CARD (same 4 buckets)
+// ════════════════════════════
+function buildAreaCard(a){
+  const phaseOpts = PHASES.map(p=>`<option${p===a.lmaPhase.actual?' selected':''}>${p}</option>`).join('');
+  return `
+  <div class="area-card">
+    <div class="area-header">
+      <div class="area-hl">
+        <div class="area-avatar" style="background:${a.color}22;color:${a.color}">${a.initials}</div>
+        <div>
+          <div class="area-name">${a.name}</div>
+        </div>
+      </div>
+      <span class="area-badge" style="background:${a.color}20;color:${a.color}">L1: ${a.lcpL1.actual}/${a.lcpL1.target}</span>
+    </div>
+    <div class="area-body">
+
+      <!-- CERT PATH -->
+      <div class="ab-block">
+        <div class="ab-title">🎓 Certification Path</div>
+        <div class="ab-rows">
+          ${abrow('LCP L1 Certified', a.lcpL1.actual, a.lcpL1.target)}
+          ${abrow('LCP L2 Problem Solver', a.lcpL2ps.actual, a.lcpL2ps.target)}
+          ${abrow('LCP L2 Practitioner', a.lcpL2pr.actual, a.lcpL2pr.target)}
+        </div>
+      </div>
+
+      <!-- PRODUCTIVITY -->
+      <div class="ab-block">
+        <div class="ab-title">⚡ Productivity</div>
+        <div class="ab-rows">
+          ${abrow('SPS In Progress', a.spsActive.actual, a.spsActive.target)}
+          ${abrow('SPS Completed', a.spsDone.actual, a.spsDone.target)}
+          ${abrow('Kaizen Pipeline', a.kPipeline.actual, a.kPipeline.target)}
+          ${abrow('Kaizen In Progress', a.kActive.actual, a.kActive.target)}
+          ${abrow('Kaizen Completed', a.kDone.actual, a.kDone.target)}
+          ${abrow('Kaizen Closed', a.kClosed.actual, a.kClosed.target)}
+        </div>
+      </div>
+
+      <!-- EFFICIENCY -->
+      <div class="ab-block">
+        <div class="ab-title">💰 Efficiency Gained</div>
+        <div class="ab-eff">
+          <div class="ab-eff-cell"><div class="ab-eff-label">Efficiency ($)</div><div class="ab-eff-val" style="color:var(--amber)">${fm(a.effDollar.actual)}</div></div>
+          <div class="ab-eff-cell"><div class="ab-eff-label">Hard Savings</div><div class="ab-eff-val" style="color:var(--green)">${fm(a.hardSav.actual)}</div></div>
+          <div class="ab-eff-cell"><div class="ab-eff-label">Soft Savings</div><div class="ab-eff-val" style="color:var(--blue)">${fm(a.softSav.actual)}</div></div>
+          <div class="ab-eff-cell"><div class="ab-eff-label">Hours Gained</div><div class="ab-eff-val" style="color:var(--teal)">${a.gainHrs.actual||'—'}</div></div>
+        </div>
+      </div>
+
+      <!-- OPERATIONS -->
+      <div class="ab-block">
+        <div class="ab-title">🔬 Operations</div>
+        <div class="ab-rows">
+          <div class="ab-row">
+            <span class="ab-label">LMA Phase</span>
+            <div class="ab-vals" style="gap:6px;">
+              <select class="phase-select" style="font-size:10px;padding:2px 5px;">${phaseOpts}</select>
+              <span style="font-size:9px;color:var(--text3);">→</span>
+              <span class="phase-tag ${phaseStyle(a.lmaPhase.target)}" style="font-size:9px;padding:1px 6px;">${a.lmaPhase.target}</span>
+            </div>
+          </div>
+          ${abrow('Health Checks', a.hcActual.actual, a.hcActual.target)}
+          ${abrow('LMS Coverage', a.lmsCov.actual, a.lmsCov.target)}
+          ${abrow('LMS Compliance', a.lmsCom.actual, a.lmsCom.target)}
+        </div>
+      </div>
+
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════
+//  RENDER
+// ════════════════════════════
+document.getElementById('mainContent').innerHTML = `
+  ${buildOverall(overall)}
+  <div>
+    <div class="section-lbl">Sub-Area Detail</div>
+    <div class="area-grid">${AREAS.map(buildAreaCard).join('')}</div>
+  </div>
+`;
+
+// DATE
+function updateDate(val){
+  const d = new Date(val+'T12:00:00');
+  document.getElementById('topDate').textContent =
+    d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+}
+</script>
+</body>
+</html>
